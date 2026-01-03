@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados da Busca</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .search-title {
+            color: white;
+            font-weight: bold;
+        }
+        .pagination {
+            justify-content: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Animes Legais</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/animes">Listar Animes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/animes/new">Novo Anime</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <a href="/animes" class="btn btn-secondary mb-3">Voltar</a>
+
+        <h1 class="search-title mb-4">Resultados para: "<span th:text="${searchQuery}">search query</span>"</h1>
+
+        <!-- Results -->
+        <div th:if="${animes.isEmpty()}" class="alert alert-info">
+            Nenhum anime encontrado para esta busca.
+        </div>
+
+        <div class="row g-4" th:unless="${animes.isEmpty()}">
+            <div class="col-md-6 col-lg-4" th:each="anime : ${animes}">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${anime.nome}">Anime Name</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <strong>ID:</strong> <span th:text="${anime.malId}">ID</span><br>
+                                <strong>Tipo:</strong> <span th:text="${anime.type?.nome != null ? anime.type.nome : 'N/A'}">Type</span><br>
+                                <strong>Episodios:</strong> <span th:text="${anime.episodios != null ? anime.episodios : 'N/A'}">Episodes</span><br>
+                                <strong>Duracao:</strong> <span th:text="${anime.duration != null ? anime.duration : 'N/A'}">Duration</span><br>
+                                <strong>Ranking:</strong> <span th:text="${anime.ranked != null ? '#' + anime.ranked : 'N/A'}">Ranked</span><br>
+                                <strong>Rating:</strong> <span th:text="${anime.rating != null ? anime.rating : 'N/A'}">Rating</span>
+                            </small>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a th:href="@{/animes/{id}(id=${anime.malId})}" class="btn btn-sm btn-info">Ver</a>
+                        <a th:href="@{/animes/{id}/edit(id=${anime.malId})}" class="btn btn-sm btn-warning">Editar</a>
+                        <a th:href="@{/animes/{id}/delete(id=${anime.malId})}" class="btn btn-sm btn-danger" onclick="return confirm('Tem certeza?')">Deletar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${animes.totalPages > 1}" aria-label="Pagination">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${animes.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/animes/search(nome=${searchQuery},page=0)}">Primeira</a>
+                </li>
+                <li class="page-item" th:classappend="${animes.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/animes/search(nome=${searchQuery},page=${animes.number - 1})}">Anterior</a>
+                </li>
+
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, animes.totalPages - 1)}" th:classappend="${i == animes.number ? 'active' : ''}">
+                    <a class="page-link" th:if="${i == animes.number}" th:text="${i + 1}" href="#">
+                        <span th:text="${i + 1}">1</span>
+                    </a>
+                    <a class="page-link" th:if="${i != animes.number}" th:href="@{/animes/search(nome=${searchQuery},page=${i})}" th:text="${i + 1}">
+                        2
+                    </a>
+                </li>
+
+                <li class="page-item" th:classappend="${animes.number == animes.totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/animes/search(nome=${searchQuery},page=${animes.number + 1})}">Proximo</a>
+                </li>
+                <li class="page-item" th:classappend="${animes.number == animes.totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/animes/search(nome=${searchQuery},page=${animes.totalPages - 1})}">Ultima</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div th:if="${animes.totalPages > 0}" class="text-center text-white mt-4">
+            <small>Pagina <span th:text="${animes.number + 1}">1</span> de <span th:text="${animes.totalPages}">1</span> (Total: <span th:text="${animes.totalElements}">0</span> animes)</small>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <p>&copy; 2026 Animes Legais. Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
